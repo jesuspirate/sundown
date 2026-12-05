@@ -72,6 +72,17 @@ There are no dependencies. Node 18 or newer is all it needs. Set `PORT` to chang
 reverse proxy it works under any path, because every link inside the app is relative. The server
 holds tables in memory only, and forgets a table a few hours after its last move.
 
+To put Sundown inside another Node server, mount its handler under a path:
+
+```js
+const { createHandler } = require('./sundown/server.js');
+const sundown = createHandler({ prefix: '/sundown' });
+// in your request handler: if (sundown(req, res) !== false) return;
+```
+
+Inside a frame, Back (Escape) sends `{type: 'sundown:exit'}` to the parent page, and the parent can
+send `{type: 'sundown:back'}` to ask for the same thing.
+
 ## Files
 
 - `game.js`: the rules, with no network and no screen. Shared by the server and tests.

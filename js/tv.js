@@ -218,11 +218,16 @@
   addEventListener('keydown', (e) => {
     const k = e.key;
     if (k.startsWith('Arrow')) { e.preventDefault(); moveFocusIn(k.slice(5).toLowerCase()); return; }
-    if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack' || k === 'GoBack') {
-      /* Inside Orangevie TV, Back goes back to Orangevie. */
-      if (window.parent !== window) { e.preventDefault(); window.parent.postMessage({ type: 'sundown:back' }, '*'); }
-    }
+    if (k === 'Escape' || k === 'Backspace' || k === 'BrowserBack' || k === 'GoBack') { if (back()) e.preventDefault(); }
   });
+  /* Inside another app (Orangevie TV), Back closes Sundown. The table stays open on the server
+     and this tab remembers it, so opening Sundown again picks up where everyone was. */
+  function back() {
+    if (window.parent === window) return false;
+    window.parent.postMessage({ type: 'sundown:exit' }, '*');
+    return true;
+  }
+  addEventListener('message', (e) => { if (e.source === window.parent && e.data && e.data.type === 'sundown:back') back(); });
   function moveFocusIn(dir) { const ov = $('over'); SD.moveFocus(dir, ov.hidden ? document : ov); }
 
   open();

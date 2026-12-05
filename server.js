@@ -12,7 +12,7 @@ const G = require('./game.js');
 const ROOT = __dirname;
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 const SERVED = /^\/(index\.html|play\.html|game\.js|manifest\.webmanifest|(css|js|vendor|fonts|icons)\/[\w.-]+)$/;
-const MAX_ROOMS = 2000, MAX_CLIENTS = 24, MAX_BODY = 2048, IDLE_MS = 4 * 3600e3;
+const MAX_ROOMS = 2000, MAX_CLIENTS = 24, MAX_BODY = 2048, IDLE_MS = 4 * 3600e3, EMPTY_MS = 15 * 60e3;
 /* Consonants only, so a table code never spells a word. */
 const CODE_CHARS = 'BCDFGHJKLMNPQRSTVWXZ';
 /* Everyone is a little sun in their own colour. No faces, no photos. */
@@ -25,8 +25,11 @@ function cleanName(s) {
   return [...s].slice(0, 14).join('');
 }
 
-function createServer(opts) {
+/* The table, as a plain (req, res) handler. `prefix` lets another server mount it under a path,
+   for example Orangevie TV at /sundown. Returns false (only) for paths outside the prefix. */
+function createHandler(opts) {
   opts = opts || {};
+  const prefix = (opts.prefix || '').replace(/\/$/, '');
   const rnd = opts.rnd || Math.random;
   const rooms = new Map();
 
@@ -106,8 +109,13 @@ function createServer(opts) {
     });
   }
 
-  const server = http.createServer((req, res) => {
+  function handle(req, res) {
     const url = new URL(req.url, 'http://x');
+    if (prefix) {
+      if (url.pathname === prefix) { res.writeHead(301, { location: prefix + '/' + url.search }); res.end(); return true; }
+      if (!url.pathname.startsWith(prefix + '/')) return false;
+      url.pathname = url.pathname.slice(prefix.length);
+    }
     if (url.pathname === '/api/ping') return json(res, 200, { ok: true, app: 'sundown' });
 
     if (url.pathname === '/api/new' && req.method === 'POST') {
@@ -130,7 +138,8 @@ function createServer(opts) {
         if (!isTv && !player) return json(res, 403, { error: 'Join the table first' });
         if (room.clients.size >= MAX_CLIENTS) return json(res, 429, { error: 'Too many screens on this table' });
         const id = token();
-        res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', connection: 'keep-alive', 'x-accel-buffering': 'no' });
+        /* content-encoding identity: stops a compressing proxy (Caddy's encode) from holding events back. */
+        res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store, no-transform', 'content-encoding': 'identity', connection: 'keep-alive', 'x-accel-buffering': 'no' });
         res.write('retry: 2000\n\n');
         room.clients.set(id, { res, pid: player ? player.id : null });
         broadcast(room);
@@ -188,15 +197,28 @@ function createServer(opts) {
       res.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' });
       res.end(req.method === 'HEAD' ? undefined : data);
     });
-  });
+    return true;
+  }
 
+  /* Forget quiet tables: after a few hours, or after 15 minutes if nobody ever joined. */
   const sweep = setInterval(() => {
     const now = Date.now();
-    for (const [code, room] of rooms) if (!room.clients.size && now - room.touched > IDLE_MS) rooms.delete(code);
-  }, 600e3);
+    for (const [code, room] of rooms) {
+      if (room.clients.size) continue;
+      if (now - room.touched > IDLE_MS || (!room.players.length && now - room.touched > EMPTY_MS)) rooms.delete(code);
+    }
+  }, 60e3);
   sweep.unref();
-  server.on('close', () => clearInterval(sweep));
-  server.rooms = rooms;
+  handle.rooms = rooms;
+  handle.stop = () => clearInterval(sweep);
+  return handle;
+}
+
+function createServer(opts) {
+  const handle = createHandler(opts);
+  const server = http.createServer((req, res) => { if (handle(req, res) === false) { res.writeHead(404, { 'content-type': 'text/plain' }); res.end('Not found'); } });
+  server.on('close', handle.stop);
+  server.rooms = handle.rooms;
   return server;
 }
 
@@ -204,4 +226,4 @@ if (require.main === module) {
   const port = Number(process.env.PORT) || 8788;
   createServer().listen(port, () => console.log('Sundown is on http://localhost:' + port));
 }
-module.exports = { createServer, SUNS };
+module.exports = { createServer, createHandler, SUNS };

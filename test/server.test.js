@@ -64,3 +64,18 @@ test('a table: join, deal, private hands, a move, and the TV never sees cards', 
     tv.close(); pa.close(); pb.close();
   } finally { server.close(); server.closeAllConnections && server.closeAllConnections(); }
 });
+
+test('mounts under a prefix and leaves other paths alone', async () => {
+  const { createHandler } = require('../server.js');
+  const handle = createHandler({ prefix: '/sundown' });
+  const server = http.createServer((req, res) => { if (handle(req, res) === false) { res.writeHead(418); res.end(); } });
+  await new Promise((r) => server.listen(0, r));
+  const port = server.address().port;
+  try {
+    assert.strictEqual((await req(port, 'GET', '/sundown')).status, 301);
+    assert.strictEqual((await req(port, 'GET', '/sundown/')).status, 200);
+    assert.strictEqual((await req(port, 'GET', '/sundown/play')).status, 200);
+    assert.strictEqual((await req(port, 'POST', '/sundown/api/new')).status, 200);
+    assert.strictEqual((await req(port, 'GET', '/other')).status, 418);
+  } finally { handle.stop(); server.close(); }
+});
