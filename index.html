@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sundown</title>
+<meta name="description" content="A calm card game for the whole room. Your phone is your hand, the TV is the table.">
+<meta name="theme-color" content="#1c1230">
+<link rel="icon" href="icons/icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="tv">
+<div class="sky" id="sky"><div class="stars"></div><div class="disc"></div><div class="hill"></div><div class="shade"></div></div>
+
+<section class="screen" id="lobby">
+  <div class="lobby">
+    <div class="panel join">
+      <h1>Sun<span>down</span></h1>
+      <p class="lead">A card game for the whole room. Your phone is your hand, the TV is the table.</p>
+      <div class="qrrow">
+        <div class="qr" id="qr" aria-label="QR code to join"></div>
+        <div>
+          <div>Scan to join, or open</div>
+          <div class="where" id="where"></div>
+          <div>and type</div>
+          <div class="code" id="code">····</div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>At the table</h2>
+      <div class="seats-lobby" id="lobbySeats"></div>
+      <div class="opts" id="modeOpts">
+        <h3>How do we play?</h3>
+        <button class="opt" data-mode="together"><b>Together</b><small>Everyone against the sunset</small></button>
+        <button class="opt" data-mode="classic"><b>Classic</b><small>First one out wins</small></button>
+      </div>
+      <div class="opts" id="lenOpts">
+        <h3>How long is the evening?</h3>
+        <button class="opt" data-len="long"><b>Long summer evening</b><small>Easiest</small></button>
+        <button class="opt" data-len="gentle"><b>Gentle evening</b><small>Just right</small></button>
+        <button class="opt" data-len="short"><b>Quick sunset</b><small>A real challenge</small></button>
+      </div>
+      <ul class="howto" id="howto"></ul>
+      <div class="startrow"><button class="go" id="start" disabled>Deal the cards</button><span class="muted" id="startNote"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen" id="table" hidden>
+  <div class="table">
+    <div class="topbar">
+      <div class="brand" id="brand"></div>
+      <div class="meter" id="meter"><span id="meterTxt"></span><span class="bar"><i id="meterBar"></i></span></div>
+    </div>
+    <div class="center">
+      <div class="pile" id="pile"><div class="count" id="pileCount"></div></div>
+      <div class="discard" id="discard"><div class="halo" id="halo"></div><div class="colorname" id="colorName"></div>
+        <svg class="dir" id="dir" viewBox="0 0 48 48" fill="none" stroke="#fff7ec" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 24a14 14 0 1 0 4-10"/><path d="M8 8v7h7"/></svg>
+      </div>
+    </div>
+    <div class="say" id="say" aria-live="polite"></div>
+    <div class="seats" id="seats"></div>
+    <div class="tvbtns"><button id="skip" hidden></button></div>
+  </div>
+</section>
+
+<div class="over" id="over" hidden>
+  <div class="panel"><h2 id="overTitle"></h2><p id="overText"></p>
+    <div class="btns"><button class="go" id="again">Play again</button><button id="toTable">Change who's playing</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="vendor/qrcode.js"></script>
+<script src="js/common.js"></script>
+<script src="js/tv.js"></script>
+</body>
+</html>

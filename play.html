@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sundown · your hand</title>
+<meta name="theme-color" content="#2a1a45">
+<link rel="icon" href="icons/icon.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="phone">
+<main class="ph">
+  <section id="join" hidden>
+    <h1 id="joinTitle">Sundown</h1>
+    <p>Your phone is your hand. Keep it to yourself, the TV shows the table.</p>
+    <form id="joinForm" class="box">
+      <label for="codeIn">Table code (on the TV)</label>
+      <input id="codeIn" class="codein" maxlength="4" autocomplete="off" autocapitalize="characters" inputmode="text" required>
+      <label for="nameIn">Your name</label>
+      <input id="nameIn" maxlength="14" autocomplete="nickname" required>
+      <p class="err" id="joinErr"></p>
+      <button class="go wide" type="submit">Join the table</button>
+    </form>
+  </section>
+
+  <section id="wait" hidden>
+    <h1 id="waitTitle"></h1>
+    <div class="box">
+      <p id="waitText"></p>
+      <label>Your sun</label>
+      <div class="suns" id="suns"></div>
+    </div>
+    <div class="box" id="waitOpts">
+      <label>How do we play?</label>
+      <div class="row" id="pMode"><button data-mode="together">Together</button><button data-mode="classic">Classic</button></div>
+      <div id="pLenWrap"><label>How long is the evening?</label>
+      <div class="row" id="pLen"><button data-len="long">Long</button><button data-len="gentle">Gentle</button><button data-len="short">Quick</button></div></div>
+    </div>
+    <button class="go wide" id="deal">Everyone’s here, deal!</button>
+    <button class="wide" id="leave">Leave the table</button>
+  </section>
+
+  <section id="game" hidden>
+    <div class="box status" id="status"><div id="statusCard"></div><div class="txt" id="statusTxt"></div></div>
+    <div class="hand" id="hand"></div>
+    <div class="row" id="moves"></div>
+    <p class="note" id="handNote"></p>
+  </section>
+
+  <section id="end" hidden>
+    <h1 id="endTitle"></h1>
+    <div class="box"><p id="endText"></p></div>
+    <button class="go wide" id="again">Play again</button>
+    <button class="wide" id="toTable">Change who’s playing</button>
+  </section>
+  <p class="err" id="err" aria-live="polite"></p>
+</main>
+<div class="scrim" id="scrim" hidden></div>
+<div class="sheet" id="sheet" hidden></div>
+<script src="js/common.js"></script>
+<script src="js/phone.js"></script>
+</body>
+</html>

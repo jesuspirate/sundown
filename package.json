@@ -1,0 +1,13 @@
+{
+  "name": "sundown",
+  "version": "1.0.0",
+  "description": "A calm card game for the whole room. Your phone is your hand, the TV is the table.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js",
+    "sim": "node tools/sim.js"
+  },
+  "engines": { "node": ">=18" }
+}

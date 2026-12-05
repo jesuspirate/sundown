@@ -1,0 +1,10 @@
+{
+  "name": "Sundown",
+  "short_name": "Sundown",
+  "description": "A calm card game for the whole room. Your phone is your hand, the TV is the table.",
+  "start_url": "./",
+  "display": "fullscreen",
+  "background_color": "#1c1230",
+  "theme_color": "#1c1230",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
